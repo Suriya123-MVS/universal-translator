@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Translator for All</title>
+    <link rel="stylesheet" href="{% load static %}{% static 'css/style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <!-- Navigation Bar -->
+    {% include 'partials/navbar.html' %}
+
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="gradient-text">Universal Translator</span>
+                    <br>for All
+                </h1>
+                <p class="hero-description">
+                    Break down language barriers with our AI-powered translation platform.
+                    Support for speech, text, sign language, documents, and video dubbing.
+                </p>
+                <div class="hero-buttons">
+                    <a href="#features" class="btn btn-primary">Get Started</a>
+                    <a href="#about" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-icons">
+                    <div class="icon-speech">🎤</div>
+                    <div class="icon-text">📝</div>
+                    <div class="icon-sign">👋</div>
+                    <div class="icon-document">📄</div>
+                    <div class="icon-video">🎬</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="features-header">
+                <h2 class="section-title">Powerful Translation Features</h2>
+                <p class="section-subtitle">Choose your preferred translation method and break down language barriers
+                </p>
+                <div class="features-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">10</span>
+                        <span class="stat-label">Translation Methods</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">30+</span>
+                        <span class="stat-label">Languages</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">24/7</span>
+                        <span class="stat-label">Available</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <!-- Speech Translation -->
+                <div class="feature-card featured" onclick="navigateToFeature('/speech-translation')">
+                    <div class="feature-badge">Most Popular</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-microphone"></i>
+                        <div class="icon-pulse"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Live Speech Translation</h3>
+                        <p>Real-time voice-to-voice translation with automatic language detection and natural speech
+                            synthesis</p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="wave-animation">
+                                    <div class="wave"></div>
+                                    <div class="wave"></div>
+                                    <div class="wave"></div>
+                                </div>
+                                <span>Live Audio Processing</span>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">Real-time</span>
+                            <span class="tag secondary">Voice</span>
+                            <span class="tag accent">AI-Powered</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Start Speaking</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text to Sign Language -->
+                <div class="feature-card" onclick="navigateToFeature('/text-to-sign')">
+                    <div class="feature-icon">
+                        <i class="fas fa-hands"></i>
+                        <div class="icon-glow"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Text to Sign Language</h3>
+                        <p>Convert text into animated sign language gestures for deaf and hard-of-hearing users</p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="sign-animation">
+                                    <div class="hand-gesture">👋</div>
+                                    <div class="arrow">→</div>
+                                    <div class="text-result">Hello</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">Accessibility</span>
+                            <span class="tag secondary">Animation</span>
+                            <span class="tag accent">Inclusive</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Try It Now</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sign Language Detection -->
+                <div class="feature-card" onclick="navigateToFeature('/sign-to-text')">
+                    <div class="feature-icon">
+                        <i class="fas fa-video"></i>
+                        <div class="icon-pulse"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Sign Language Detection</h3>
+                        <p>Use your webcam to detect and translate sign language gestures into text in real-time</p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="camera-preview">
+                                    <div class="camera-frame">
+                                        <div class="detection-dot"></div>
+                                        <span>AI Detection Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">Webcam</span>
+                            <span class="tag secondary">AI Detection</span>
+                            <span class="tag accent">Real-time</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Start Detection</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Translation -->
+                <div class="feature-card" onclick="navigateToFeature('/document-translation')">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-alt"></i>
+                        <div class="icon-glow"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Document Translation</h3>
+                        <p>Upload PDFs, images, or documents and extract text for instant translation using advanced OCR
+                        </p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="document-flow">
+                                    <div class="file-icon">📄</div>
+                                    <div class="arrow">→</div>
+                                    <div class="ocr-icon">🔍</div>
+                                    <div class="arrow">→</div>
+                                    <div class="translation-icon">🌐</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">OCR</span>
+                            <span class="tag secondary">PDF</span>
+                            <span class="tag accent">Batch Processing</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Upload Document</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Translation -->
+                <div class="feature-card" onclick="navigateToFeature('/image-translation')">
+                    <div class="feature-icon">
+                        <i class="fas fa-image"></i>
+                        <div class="icon-pulse"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Image Translation</h3>
+                        <p>Upload images and extract text content for instant translation with enhanced OCR accuracy and
+                            confidence scoring</p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="image-flow">
+                                    <div class="image-icon">🖼️</div>
+                                    <div class="arrow">→</div>
+                                    <div class="ocr-icon">🔍</div>
+                                    <div class="arrow">→</div>
+                                    <div class="translation-icon">🌐</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">Enhanced OCR</span>
+                            <span class="tag secondary">Image</span>
+                            <span class="tag accent">Confidence Score</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Upload Images</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Dubbing -->
+                <div class="feature-card" onclick="navigateToFeature('/video-dubbing')">
+                    <div class="feature-icon">
+                        <i class="fas fa-film"></i>
+                        <div class="icon-pulse"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Video Dubbing</h3>
+                        <p>Upload videos and get them professionally dubbed in different languages with voice cloning
+                        </p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="video-player">
+                                    <div class="play-button">▶️</div>
+                                    <div class="language-badges">
+                                        <span class="lang-badge">EN</span>
+                                        <span class="arrow">→</span>
+                                        <span class="lang-badge">ES</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">Video</span>
+                            <span class="tag secondary">Dubbing</span>
+                            <span class="tag accent">Voice Cloning</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Upload Video</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Conversation -->
+                <div class="feature-card" onclick="navigateToFeature('/real-time-conversation')">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                        <div class="icon-pulse"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Real-time Conversation</h3>
+                        <p>Multi-speaker translation with contextual understanding and instant audio playback</p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="conversation-bubble">
+                                    <div class="bubble">💬 Speaker 1</div>
+                                    <div class="bubble">💬 Speaker 2</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">Multi-speaker</span>
+                            <span class="tag secondary">Context</span>
+                            <span class="tag accent">Real-time</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Start Chat</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AR Translation -->
+                <div class="feature-card highlighted" onclick="navigateToFeature('/ar-translation')">
+                    <div class="feature-badge">AR Enabled</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-vr-cardboard"></i>
+                        <div class="icon-pulse"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Augmented Reality Translation</h3>
+                        <p>Real-time OCR and spatial overlays. Point your camera at signs or text to see instant
+                            translations in the real world.</p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="ar-sync">
+                                    <div class="view-finder"></div>
+                                    <div class="overlay-text">Hola → Hello</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">AR Overlay</span>
+                            <span class="tag secondary">Real-time OCR</span>
+                            <span class="tag accent">Spatial AI</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Enter AR Mode</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meeting Live Translation -->
+                <div class="feature-card highlighted" onclick="navigateToFeature('/meeting-live-translation')">
+                    <div class="feature-badge">New Engine</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-video"></i>
+                        <div class="icon-pulse"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Meeting Live Translation</h3>
+                        <p>Real-time bidirectional translation for Google Meet, Zoom, and Teams with speaker diarization
+                        </p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="meeting-sync">
+                                    <div class="platform-icon">Zoom</div>
+                                    <div class="sync-dots">...</div>
+                                    <div class="trans-icon">Subtitle</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">Live Subtitles</span>
+                            <span class="tag secondary">Speaker Sync</span>
+                            <span class="tag accent">Low Latency</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Join Meeting</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collaborative Workspace -->
+                <div class="feature-card highlighted" onclick="navigateToFeature('/workspace')">
+                    <div class="feature-badge">New Feature</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-users-cog"></i>
+                        <div class="icon-pulse"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>CoSync Collaborative Workspace</h3>
+                        <p>Interact with colleagues globally in a shared document and chat, with everything
+                            auto-translated in real-time.
+                        </p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="workspace-sync" style="display:flex; gap:10px; align-items:center;">
+                                    <i class="fas fa-file-alt" style="font-size:1.5rem"></i>
+                                    <div class="sync-dots">...</div>
+                                    <i class="fas fa-globe" style="font-size:1.5rem"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag primary">Live Collab</span>
+                            <span class="tag secondary">Auto-Trans Chat</span>
+                            <span class="tag accent">Shared Editor</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text">Enter Workspace</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shared Clipboard -->
+                <div class="feature-card highlighted" onclick="navigateToFeature('/clipboard')" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 78, 59, 0.2));">
+                    <div class="feature-badge" style="background: #10b981;">Lesson Project</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-clipboard-check" style="color: #10b981;"></i>
+                        <div class="icon-pulse" style="background: #10b981;"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Real-Time Shared Clipboard</h3>
+                        <p>A simple project to learn WebSockets. Sync text across devices instantly with auto-translation.
+                        </p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="clipboard-sync" style="display:flex; gap:10px; align-items:center;">
+                                    <i class="fas fa-copy" style="font-size:1.5rem; color: #10b981;"></i>
+                                    <div class="sync-dots">...</div>
+                                    <i class="fas fa-paste" style="font-size:1.5rem; color: #10b981;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag" style="border-color: #10b981; color: #10b981;">WebSockets</span>
+                            <span class="tag" style="border-color: #10b981; color: #10b981;">Broadcast</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text" style="color: #10b981;">Open Clipboard</span>
+                            <i class="fas fa-arrow-right" style="color: #10b981;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Sign Detection -->
+                <div class="feature-card highlighted" onclick="navigateToFeature('/live-sign-detection')" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(157, 23, 77, 0.2));">
+                    <div class="feature-badge" style="background: #ec4899;">Computer Vision</div>
+                    <div class="feature-icon">
+                        <i class="fas fa-sign-language" style="color: #ec4899;"></i>
+                        <div class="icon-pulse" style="background: #ec4899;"></div>
+                    </div>
+                    <div class="feature-content">
+                        <h3>Real-Time Sign Detection</h3>
+                        <p>Extract hand skeletons locally using MediaPipe and translate gestures to text instantly via WebSockets.</p>
+                        <div class="feature-preview">
+                            <div class="preview-demo">
+                                <div class="sign-sync" style="display:flex; gap:10px; align-items:center;">
+                                    <i class="fas fa-hand-paper" style="font-size:1.5rem; color: #ec4899;"></i>
+                                    <div class="sync-dots" style="color:#ec4899;">...</div>
+                                    <i class="fas fa-comment-alt" style="font-size:1.5rem; color: #ec4899;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="feature-tags">
+                            <span class="tag" style="border-color: #ec4899; color: #ec4899;">MediaPipe</span>
+                            <span class="tag" style="border-color: #ec4899; color: #ec4899;">WebSockets</span>
+                        </div>
+                        <div class="feature-cta">
+                            <span class="cta-text" style="color: #ec4899;">Launch Camera</span>
+                            <i class="fas fa-arrow-right" style="color: #ec4899;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Comparison -->
+            <div class="features-comparison">
+                <h3>Why Choose Our Platform?</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <i class="fas fa-bolt"></i>
+                        <h4>Lightning Fast</h4>
+                        <p>Process translations in milliseconds with our optimized AI models</p>
+                    </div>
+                    <div class="comparison-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <h4>Secure & Private</h4>
+                        <p>Your data is encrypted and never stored on our servers</p>
+                    </div>
+                    <div class="comparison-item">
+                        <i class="fas fa-mobile-alt"></i>
+                        <h4>Cross-Platform</h4>
+                        <p>Works seamlessly on desktop, mobile, and tablet devices</p>
+                    </div>
+                    <div class="comparison-item">
+                        <i class="fas fa-cog"></i>
+                        <h4>Easy Integration</h4>
+                        <p>Simple API and SDK for developers to integrate into their apps</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>About Universal Translator</h2>
+                    <p>
+                        Our mission is to make communication accessible to everyone, regardless of language barriers or
+                        hearing abilities.
+                        Using cutting-edge AI technology, we provide multiple translation methods to ensure no one is
+                        left behind.
+                    </p>
+                    <div class="stats">
+                        <div class="stat">
+                            <h3>6+</h3>
+                            <p>Translation Methods</p>
+                        </div>
+                        <div class="stat">
+                            <h3>30+</h3>
+                            <p>Supported Languages</p>
+                        </div>
+                        <div class="stat">
+                            <h3>24/7</h3>
+                            <p>Available</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-visual">
+                    <div class="tech-stack">
+                        <div class="tech-item">Django</div>
+                        <div class="tech-item">Python</div>
+                        <div class="tech-item">AI/ML</div>
+                        <div class="tech-item">OpenCV</div>
+                        <div class="tech-item">TensorFlow</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Universal Translator</h3>
+                    <p>Breaking down language barriers with AI-powered translation</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Features</h4>
+                    <ul>
+                        <li><a href="/speech-translation">Speech Translation</a></li>
+                        <li><a href="/text-to-sign">Text to Sign</a></li>
+                        <li><a href="/sign-to-text">Sign Detection</a></li>
+                        <li><a href="/document-translation">Document OCR</a></li>
+                        <li><a href="/image-translation">Image Translation</a></li>
+                        <li><a href="/video-dubbing">Video Dubbing</a></li>
+                        <li><a href="/real-time-conversation">Real-time Conversation</a></li>
+                        <li><a href="/meeting-live-translation">Meeting Translation</a></li>
+                        <li><a href="/workspace">Collaborative Workspace</a></li>
+                        <li><a href="/clipboard">Shared Clipboard</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Developers</h4>
+                    <ul>
+                        <li><a href="/developer/api-docs/">Real-Time API</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Technology</h4>
+                    <ul>
+                        <li>Django Backend</li>
+                        <li>Python AI/ML</li>
+                        <li>OpenCV & MediaPipe</li>
+                        <li>TensorFlow Models</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Universal Translator for All. Built with ❤️ for accessibility.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+
+</html>

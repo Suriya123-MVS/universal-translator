@@ -1,0 +1,283 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace: {{ workspace_id }} | CoSync</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg-dark: #0f172a;
+            --card-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: #f8fafc;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            padding: 15px 30px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .workspace-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .workspace-title h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #818cf8;
+        }
+
+        .main-container {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            overflow: hidden;
+        }
+
+        /* Editor Section */
+        .editor-section {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-glass);
+        }
+
+        .editor-card {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .editor-toolbar {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        #sharedEditor {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            padding: 30px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+        }
+
+        /* Chat Section */
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-glass);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            background: var(--card-glass);
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+            max-width: 90%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .message.mine {
+            align-self: flex-end;
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .message .sender {
+            font-size: 0.75rem;
+            color: #818cf8;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .message .content {
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .message .translation-hint {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 6px;
+            display: block;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 4px;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.5);
+            border-top: 1px solid var(--border-glass);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+        }
+
+        #chatInput {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            outline: none;
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #4f46e5;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .lang-select {
+            padding: 5px 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: #818cf8;
+            font-family: inherit;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="workspace-title">
+            <i class="fas fa-layer-group" style="color: #c084fc;"></i>
+            <h2>CoSync Workspace: <span id="wsIdDisplay">{{ workspace_id }}</span></h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:15px;">
+            <span style="font-size:0.85rem; color:#94a3b8;">Your Language:</span>
+            <select id="userLanguage" class="lang-select">
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="ja">Japanese</option>
+                <option value="zh">Chinese</option>
+                <option value="ta">Tamil</option>
+            </select>
+            <div id="connectionStatus"
+                style="width:10px; height:10px; border-radius:50%; background:#ef4444; box-shadow:0 0 10px #ef4444;">
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section class="editor-section">
+            <div class="editor-card">
+                <div class="editor-toolbar">
+                    <span><i class="fas fa-file-alt"></i> shared_document.txt</span>
+                    <span id="editorStatus" style="margin-left:auto">All changes synced</span>
+                </div>
+                <textarea id="sharedEditor"
+                    placeholder="Start typing here... everyone in the workspace will see your changes in real-time."></textarea>
+            </div>
+        </section>
+
+        <section class="chat-section">
+            <div class="chat-header">
+                <i class="fas fa-comments"></i> Multilingual Chat
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="message"
+                    style="background:transparent; border:none; text-align:center; color:#64748b; font-size:0.85rem;">
+                    Welcome to the shared workspace. Messages are automatically translated to your selected language.
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="chatInput" placeholder="Type a message...">
+                    <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="{% static 'js/workspace.js' %}"></script>
+</body>
+
+</html>

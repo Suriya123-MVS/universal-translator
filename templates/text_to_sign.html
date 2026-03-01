@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to Sign Language - Universal Translator</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/feature.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <!-- Navigation Bar -->
+    {% include 'partials/navbar.html' %}
+
+
+    <!-- Feature Header -->
+    <section class="feature-header">
+        <div class="container">
+            <div class="feature-title">
+                <div class="feature-icon-large">
+                    <i class="fas fa-hands"></i>
+                </div>
+                <h1>Text to Sign Language</h1>
+                <p>Convert text into animated sign language gestures for deaf users</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="feature-content">
+        <div class="container">
+            <div class="feature-grid">
+                <!-- Text Input -->
+                <div class="feature-panel">
+                    <h2>Text Input</h2>
+                    <div class="text-input-container">
+                        <textarea id="textInput" placeholder="Enter text to convert to sign language..."
+                            rows="6"></textarea>
+                        <div class="input-controls">
+                            <button class="btn btn-primary" id="convertText">
+                                <i class="fas fa-hands"></i>
+                                Convert to Sign Language
+                            </button>
+                            <button class="btn btn-secondary" id="clearText">
+                                <i class="fas fa-trash"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sign Language Display -->
+                <div class="feature-panel sign-display-panel">
+                    <h2>Sign Language Animation</h2>
+                    <div class="sign-display-container">
+                        <div class="sign-animation-area" id="signAnimationArea">
+                            <div class="sign-placeholder">
+                                <i class="fas fa-hands"></i>
+                                <p>Sign language gestures will appear here</p>
+                            </div>
+                        </div>
+                        <div class="sign-controls" id="signControls" style="display: none;">
+                            <button class="btn btn-primary" id="playAnimation">
+                                <i class="fas fa-play"></i>
+                                Play Animation
+                            </button>
+                            <button class="btn btn-secondary" id="pauseAnimation">
+                                <i class="fas fa-pause"></i>
+                                Pause
+                            </button>
+                            <button class="btn btn-secondary" id="resetAnimation">
+                                <i class="fas fa-undo"></i>
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sign Language Results -->
+                <div class="feature-panel results-panel">
+                    <h2>Sign Language Breakdown</h2>
+                    <div class="sign-results-container" id="signResults">
+                        <div class="sign-breakdown">
+                            <p>Enter text above to see the sign language breakdown</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sign Language Guide -->
+    <section class="sign-guide">
+        <div class="container">
+            <h2>Common Sign Language Gestures</h2>
+            <div class="gesture-grid">
+                <div class="gesture-item">
+                    <div class="gesture-icon">👋</div>
+                    <div class="gesture-info">
+                        <h3>Hello</h3>
+                        <p>Wave your hand back and forth</p>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-icon">👍</div>
+                    <div class="gesture-info">
+                        <h3>Yes</h3>
+                        <p>Thumbs up gesture</p>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-icon">👎</div>
+                    <div class="gesture-info">
+                        <h3>No</h3>
+                        <p>Thumbs down gesture</p>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-icon">🙏</div>
+                    <div class="gesture-info">
+                        <h3>Thank You</h3>
+                        <p>Hands together in prayer position</p>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-icon">❤️</div>
+                    <div class="gesture-info">
+                        <h3>Love</h3>
+                        <p>Hands form a heart shape</p>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-icon">🤗</div>
+                    <div class="gesture-info">
+                        <h3>Welcome</h3>
+                        <p>Open arms gesture</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instructions -->
+    <section class="instructions">
+        <div class="container">
+            <h2>How to Use</h2>
+            <div class="instruction-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Enter Text</h3>
+                        <p>Type or paste the text you want to convert to sign language</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Convert</h3>
+                        <p>Click "Convert to Sign Language" to generate gestures</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Watch Animation</h3>
+                        <p>View the animated sign language gestures</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Learn Signs</h3>
+                        <p>Use the breakdown to learn individual signs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/text-to-sign.js' %}"></script>
+</body>
+
+</html>

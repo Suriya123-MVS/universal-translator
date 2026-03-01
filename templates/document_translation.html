@@ -1,0 +1,370 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Translation - Universal Translator</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/feature.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .status-stepper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .status-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        .status-step.active {
+            opacity: 1;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .status-step.completed {
+            opacity: 1;
+            color: #28a745;
+        }
+
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e1e5e9;
+            position: relative;
+        }
+
+        .status-step.active .step-dot {
+            background: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        .status-step.completed .step-dot {
+            background: #28a745;
+        }
+
+        @keyframes pulse-dot {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <!-- Navigation Bar -->
+    {% include 'partials/navbar.html' %}
+
+
+    <!-- Feature Header -->
+    <section class="feature-header">
+        <div class="container">
+            <div class="feature-title">
+                <div class="feature-icon-large">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h1>Document Translation</h1>
+                <p>Upload PDF, DOCX, or TXT documents — auto-detect language and translate</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="feature-content">
+        <div class="container">
+            <div class="feature-grid">
+                <!-- File Upload -->
+                <div class="feature-panel">
+                    <h2>Upload Document</h2>
+                    <div class="upload-container">
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <h3>Drag & Drop Files Here</h3>
+                            <p>or <span class="upload-link">browse files</span></p>
+                            <input type="file" id="fileInput" accept=".pdf,.docx,.txt" multiple>
+                            <div class="supported-formats">
+                                <p>Supported formats: PDF, DOCX, TXT</p>
+                            </div>
+                        </div>
+
+                        <div class="upload-progress" id="uploadProgress" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <span class="progress-text" id="progressText">Uploading...</span>
+                        </div>
+
+                        <!-- Status Stepper -->
+                        <div id="statusStepper" class="status-stepper" style="display: none; margin-top: 20px;">
+                            <div class="status-step" id="step-uploading">
+                                <div class="step-dot"></div>
+                                <span>Uploading</span>
+                            </div>
+                            <div class="status-step" id="step-extracting">
+                                <div class="step-dot"></div>
+                                <span>Text extraction</span>
+                            </div>
+                            <div class="status-step" id="step-translating">
+                                <div class="step-dot"></div>
+                                <span>Translating</span>
+                            </div>
+                            <div class="status-step" id="step-reconstructing">
+                                <div class="step-dot"></div>
+                                <span>Document reconstruction</span>
+                            </div>
+                            <div class="status-step" id="step-completed">
+                                <div class="step-dot"></div>
+                                <span>Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Language Selection -->
+                <div class="feature-panel">
+                    <h2>Translation Settings</h2>
+                    <div class="translation-settings">
+                        <div class="language-group">
+                            <label for="sourceLanguage">Source Language</label>
+                            <select id="sourceLanguage">
+                                <option value="auto">Auto-detect</option>
+                                <!-- Indian Languages -->
+                                <option value="hi">Hindi</option>
+                                <option value="bn">Bengali</option>
+                                <option value="te">Telugu</option>
+                                <option value="mr">Marathi</option>
+                                <option value="ta">Tamil</option>
+                                <option value="gu">Gujarati</option>
+                                <option value="ur">Urdu</option>
+                                <option value="kn">Kannada</option>
+                                <option value="or">Odia</option>
+                                <option value="pa">Punjabi</option>
+                                <!-- Foreign Languages -->
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="it">Italian</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ru">Russian</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="zh">Chinese</option>
+                                <option value="ar">Arabic</option>
+                                <option value="th">Thai</option>
+                                <option value="vi">Vietnamese</option>
+                                <option value="id">Indonesian</option>
+                                <option value="ms">Malay</option>
+                                <option value="tr">Turkish</option>
+                                <option value="pl">Polish</option>
+                                <option value="nl">Dutch</option>
+                                <option value="sv">Swedish</option>
+                                <option value="da">Danish</option>
+                                <option value="no">Norwegian</option>
+                                <option value="fi">Finnish</option>
+                                <option value="cs">Czech</option>
+                                <option value="hu">Hungarian</option>
+                                <option value="ro">Romanian</option>
+                                <option value="bg">Bulgarian</option>
+                                <option value="hr">Croatian</option>
+                                <option value="sk">Slovak</option>
+                                <option value="sl">Slovenian</option>
+                                <option value="et">Estonian</option>
+                                <option value="lv">Latvian</option>
+                                <option value="lt">Lithuanian</option>
+                            </select>
+                        </div>
+
+                        <div class="language-group">
+                            <label for="targetLanguage">Target Language</label>
+                            <select id="targetLanguage">
+                                <!-- Indian Languages -->
+                                <option value="hi">Hindi</option>
+                                <option value="bn">Bengali</option>
+                                <option value="te">Telugu</option>
+                                <option value="mr">Marathi</option>
+                                <option value="ta">Tamil</option>
+                                <option value="gu">Gujarati</option>
+                                <option value="ur">Urdu</option>
+                                <option value="kn">Kannada</option>
+                                <option value="or">Odia</option>
+                                <option value="pa">Punjabi</option>
+                                <!-- Foreign Languages -->
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="it">Italian</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ru">Russian</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="zh">Chinese</option>
+                                <option value="ar">Arabic</option>
+                                <option value="th">Thai</option>
+                                <option value="vi">Vietnamese</option>
+                                <option value="id">Indonesian</option>
+                                <option value="ms">Malay</option>
+                                <option value="tr">Turkish</option>
+                                <option value="pl">Polish</option>
+                                <option value="nl">Dutch</option>
+                                <option value="sv">Swedish</option>
+                                <option value="da">Danish</option>
+                                <option value="no">Norwegian</option>
+                                <option value="fi">Finnish</option>
+                                <option value="cs">Czech</option>
+                                <option value="hu">Hungarian</option>
+                                <option value="ro">Romanian</option>
+                                <option value="bg">Bulgarian</option>
+                                <option value="hr">Croatian</option>
+                                <option value="sk">Slovak</option>
+                                <option value="sl">Slovenian</option>
+                                <option value="et">Estonian</option>
+                                <option value="lv">Latvian</option>
+                                <option value="lt">Lithuanian</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-primary" id="processDocument">
+                            <i class="fas fa-cogs"></i>
+                            Process Document
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Display -->
+                <div class="feature-panel results-panel">
+                    <h2>Translation Results</h2>
+
+                    <!-- Live progress bar -->
+                    <div id="liveProgress" style="display:none; margin-bottom:16px;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                            <span style="font-weight:600; color:#667eea;">
+                                <i class="fas fa-circle-notch fa-spin"></i> Translating live&hellip;
+                            </span>
+                            <span id="progressCounter" style="color:#888; font-size:0.9rem;">0 / 0 paragraphs</span>
+                        </div>
+                        <div style="background:#e1e5e9; border-radius:8px; height:8px; overflow:hidden;">
+                            <div id="liveBar"
+                                style="height:100%; width:0%; background:linear-gradient(90deg,#667eea,#764ba2); border-radius:8px; transition:width 0.3s ease;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Side-by-side streaming columns -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                        <div>
+                            <h3 style="margin-bottom:8px;">
+                                <i class="fas fa-file-alt" style="color:#667eea;"></i> Extracted Text
+                            </h3>
+                            <div class="text-display" id="extractedText"
+                                style="min-height:250px; max-height:450px; overflow-y:auto; padding:14px; background:#fafafa; border-radius:10px; border:1px solid #e1e5e9;">
+                                <p class="placeholder">Extracted text will stream here&hellip;</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom:8px;">
+                                <i class="fas fa-language" style="color:#764ba2;"></i> Translated Text
+                            </h3>
+                            <div class="text-display" id="translatedText"
+                                style="min-height:250px; max-height:450px; overflow-y:auto; padding:14px; background:#fafafa; border-radius:10px; border:1px solid #e1e5e9;">
+                                <p class="placeholder">Translation will stream here&hellip;</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-actions" style="margin-top:16px;">
+                        <button class="btn btn-secondary" id="copyText">
+                            <i class="fas fa-copy"></i> Copy Translation
+                        </button>
+                        <button class="btn btn-secondary" id="downloadText">
+                            <i class="fas fa-file-alt"></i> Download as TXT
+                        </button>
+                        <button class="btn btn-primary" id="downloadDocx" style="display:none;">
+                            <i class="fas fa-file-word"></i> Download Translated DOCX
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- File Preview -->
+    <section class="file-preview" id="filePreview" style="display: none;">
+        <div class="container">
+            <h2>Uploaded Files</h2>
+            <div class="files-list" id="filesList">
+                <!-- Files will be displayed here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Instructions -->
+    <section class="instructions">
+        <div class="container">
+            <h2>How to Use</h2>
+            <div class="instruction-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Upload Document</h3>
+                        <p>Drag and drop or browse to upload PDF, DOCX, or TXT files</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Select Languages</h3>
+                        <p>Choose source and target languages for translation</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Process Document</h3>
+                        <p>Click "Process Document" to extract and translate text</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>View Results</h3>
+                        <p>Review extracted and translated text, copy or download results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/document.js' %}"></script>
+</body>
+
+</html>

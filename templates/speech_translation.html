@@ -1,0 +1,284 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Speech Translation - Universal Translator</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/feature.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <!-- Navigation Bar -->
+    {% include 'partials/navbar.html' %}
+
+
+    <!-- Feature Header -->
+    <section class="feature-header">
+        <div class="container">
+            <div class="feature-title">
+                <div class="feature-icon-large">
+                    <i class="fas fa-microphone"></i>
+                </div>
+                <h1>Live Speech Translation</h1>
+                <p>Real-time voice-to-voice translation with automatic language detection</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="feature-content">
+        <div class="container">
+            <div class="feature-grid">
+                <!-- Recording Interface -->
+                <div class="feature-panel">
+                    <h2>Voice Recording</h2>
+                    <div class="recording-interface">
+                        <div class="microphone-container">
+                            <div class="microphone" id="microphone">
+                                <i class="fas fa-microphone"></i>
+                            </div>
+                            <div class="recording-status" id="recordingStatus">
+                                <span class="status-text">Click to start recording</span>
+                            </div>
+                        </div>
+
+                        <div class="recording-controls">
+                            <button class="btn btn-primary" id="startRecording">
+                                <i class="fas fa-play"></i>
+                                Start Recording
+                            </button>
+                            <button class="btn btn-secondary" id="stopRecording" disabled>
+                                <i class="fas fa-stop"></i>
+                                Stop Recording
+                            </button>
+                            <button class="btn btn-outline" id="toggleAudioUpload" style="margin-left: 10px;">
+                                <i class="fas fa-upload"></i>
+                                Upload Audio Instead
+                            </button>
+                        </div>
+
+                        <!-- Audio Upload Fallback (initially hidden) -->
+                        <div class="audio-upload-section" id="audioUploadSection"
+                            style="display: none; margin-top: 20px; padding: 20px; border: 2px dashed #ccc; border-radius: 10px; text-align: center; background: #f8f9fa;">
+                            <h3 style="margin-top: 0; color: #333;">Alternative: Upload Audio File</h3>
+                            <p style="color: #666; margin-bottom: 15px;">If speech recognition doesn't work, you can
+                                upload an audio file instead.</p>
+                            <input type="file" id="audioFileInput" accept="audio/*"
+                                style="margin: 10px 0; padding: 8px; border: 1px solid #ddd; border-radius: 5px; width: 100%; max-width: 300px;">
+                            <button class="btn btn-primary" id="uploadAudioBtn" style="margin-left: 10px;">
+                                <i class="fas fa-upload"></i> Upload & Translate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Language Selection -->
+                <div class="feature-panel">
+                    <h2>Language Settings</h2>
+                    <div class="language-settings">
+                        <div class="language-group">
+                            <label for="sourceLanguage">Source Language (Auto-detect)</label>
+                            <select id="sourceLanguage">
+                                <option value="auto">Auto-detect</option>
+                                <!-- Indian Languages -->
+                                <option value="hi">Hindi</option>
+                                <option value="bn">Bengali</option>
+                                <option value="te">Telugu</option>
+                                <option value="mr">Marathi</option>
+                                <option value="ta">Tamil</option>
+                                <option value="gu">Gujarati</option>
+                                <option value="ur">Urdu</option>
+                                <option value="kn">Kannada</option>
+                                <option value="or">Odia</option>
+                                <option value="pa">Punjabi</option>
+                                <!-- Foreign Languages -->
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="it">Italian</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ru">Russian</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="zh">Chinese</option>
+                                <option value="ar">Arabic</option>
+                                <option value="th">Thai</option>
+                                <option value="vi">Vietnamese</option>
+                                <option value="id">Indonesian</option>
+                                <option value="ms">Malay</option>
+                                <option value="tr">Turkish</option>
+                                <option value="pl">Polish</option>
+                                <option value="nl">Dutch</option>
+                                <option value="sv">Swedish</option>
+                                <option value="da">Danish</option>
+                                <option value="no">Norwegian</option>
+                                <option value="fi">Finnish</option>
+                                <option value="cs">Czech</option>
+                                <option value="hu">Hungarian</option>
+                                <option value="ro">Romanian</option>
+                                <option value="bg">Bulgarian</option>
+                                <option value="hr">Croatian</option>
+                                <option value="sk">Slovak</option>
+                                <option value="sl">Slovenian</option>
+                                <option value="et">Estonian</option>
+                                <option value="lv">Latvian</option>
+                                <option value="lt">Lithuanian</option>
+                            </select>
+                        </div>
+
+                        <div class="language-group">
+                            <label for="targetLanguage">Target Language</label>
+                            <select id="targetLanguage">
+                                <!-- Indian Languages -->
+                                <option value="hi">Hindi</option>
+                                <option value="bn">Bengali</option>
+                                <option value="te">Telugu</option>
+                                <option value="mr">Marathi</option>
+                                <option value="ta">Tamil</option>
+                                <option value="gu">Gujarati</option>
+                                <option value="ur">Urdu</option>
+                                <option value="kn">Kannada</option>
+                                <option value="or">Odia</option>
+                                <option value="pa">Punjabi</option>
+                                <!-- Foreign Languages -->
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="it">Italian</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ru">Russian</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="zh">Chinese</option>
+                                <option value="ar">Arabic</option>
+                                <option value="th">Thai</option>
+                                <option value="vi">Vietnamese</option>
+                                <option value="id">Indonesian</option>
+                                <option value="ms">Malay</option>
+                                <option value="tr">Turkish</option>
+                                <option value="pl">Polish</option>
+                                <option value="nl">Dutch</option>
+                                <option value="sv">Swedish</option>
+                                <option value="da">Danish</option>
+                                <option value="no">Norwegian</option>
+                                <option value="fi">Finnish</option>
+                                <option value="cs">Czech</option>
+                                <option value="hu">Hungarian</option>
+                                <option value="ro">Romanian</option>
+                                <option value="bg">Bulgarian</option>
+                                <option value="hr">Croatian</option>
+                                <option value="sk">Slovak</option>
+                                <option value="sl">Slovenian</option>
+                                <option value="et">Estonian</option>
+                                <option value="lv">Latvian</option>
+                                <option value="lt">Lithuanian</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Display -->
+                <div class="feature-panel results-panel">
+                    <h2>Translation Results</h2>
+                    <div class="results-container">
+                        <div class="result-section">
+                            <h3>Original Text</h3>
+                            <div class="text-display" id="originalText">
+                                <p>Your speech will appear here...</p>
+                            </div>
+                        </div>
+
+                        <div class="result-section">
+                            <h3>Translated Text</h3>
+                            <div class="text-display" id="translatedText">
+                                <p>Translation will appear here...</p>
+                            </div>
+                            <div class="export-controls" style="margin-top: 10px;">
+                                <button class="btn btn-sm btn-outline-primary" onclick="exportText('docx')">
+                                    <i class="fas fa-file-word"></i> DOCX
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="result-section">
+                            <h3>Audio Output</h3>
+                            <div class="audio-controls" id="audioControls" style="display: none;">
+                                <audio id="translatedAudio" controls></audio>
+                                <button class="btn btn-small" id="playAudio">
+                                    <i class="fas fa-play"></i>
+                                    Play Translation
+                                </button>
+                                <div class="audio-actions" style="margin-top: 10px; display: flex; gap: 10px;">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="copyAudioLink(this)">
+                                        <i class="fas fa-link"></i> Copy Link
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="shareAudio(this)">
+                                        <i class="fas fa-share-alt"></i> Share
+                                    </button>
+                                    <a id="downloadAudioLink" href="#" download="translation.mp3"
+                                        class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instructions -->
+    <section class="instructions">
+        <div class="container">
+            <h2>How to Use</h2>
+            <div class="instruction-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Select Target Language</h3>
+                        <p>Choose the language you want to translate to</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Start Recording</h3>
+                        <p>Click the microphone to start recording your speech</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Speak Clearly</h3>
+                        <p>Speak clearly into your microphone for best results</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Get Translation</h3>
+                        <p>Stop recording to see the translated text and hear the audio</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{% static 'js/main.js' %}"></script>
+
+    <script src="{% static 'js/speech.js' %}"></script>
+
+
+</body>
+
+</html>

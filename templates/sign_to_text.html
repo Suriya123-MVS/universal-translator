@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language Detection - Universal Translator</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/feature.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <!-- Navigation Bar -->
+    {% include 'partials/navbar.html' %}
+
+
+    <!-- Feature Header -->
+    <section class="feature-header">
+        <div class="container">
+            <div class="feature-title">
+                <div class="feature-icon-large">
+                    <i class="fas fa-video"></i>
+                </div>
+                <h1>Sign Language Detection</h1>
+                <p>Use your webcam to detect and translate sign language into text</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="feature-content">
+        <div class="container">
+            <div class="feature-grid">
+                <!-- Camera Interface -->
+                <div class="feature-panel camera-panel">
+                    <h2>Camera Feed</h2>
+                    <div class="camera-container">
+                        <video id="videoFeed" autoplay muted playsinline></video>
+                        <canvas id="detectionCanvas" style="display: none;"></canvas>
+                        <div class="camera-overlay" id="cameraOverlay">
+                            <div class="detection-box" id="detectionBox"></div>
+                        </div>
+                        <div class="camera-controls">
+                            <button class="btn btn-primary" id="startCamera">
+                                <i class="fas fa-camera"></i>
+                                Start Camera
+                            </button>
+                            <button class="btn btn-secondary" id="stopCamera" disabled>
+                                <i class="fas fa-stop"></i>
+                                Stop Camera
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detection Results -->
+                <div class="feature-panel results-panel">
+                    <h2>Detection Results</h2>
+                    <div class="detection-results">
+                        <div class="detection-status" id="detectionStatus">
+                            <div class="status-indicator" id="statusIndicator"></div>
+                            <span class="status-text">Camera not started</span>
+                        </div>
+
+                        <div class="detected-signs" id="detectedSigns">
+                            <h3>Detected Signs</h3>
+                            <div class="signs-list" id="signsList">
+                                <p class="placeholder">No signs detected yet</p>
+                            </div>
+                        </div>
+
+                        <div class="text-output" id="textOutput">
+                            <h3>Translated Text</h3>
+                            <div class="output-text" id="outputText">
+                                <p class="placeholder">Translated text will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sign Language Guide -->
+                <div class="feature-panel guide-panel">
+                    <h2>Supported Signs</h2>
+                    <div class="supported-signs">
+                        <div class="sign-item">
+                            <div class="sign-icon">👋</div>
+                            <div class="sign-info">
+                                <h4>Hello</h4>
+                                <p>Wave your hand</p>
+                            </div>
+                        </div>
+                        <div class="sign-item">
+                            <div class="sign-icon">👍</div>
+                            <div class="sign-info">
+                                <h4>Yes</h4>
+                                <p>Thumbs up</p>
+                            </div>
+                        </div>
+                        <div class="sign-item">
+                            <div class="sign-icon">👎</div>
+                            <div class="sign-info">
+                                <h4>No</h4>
+                                <p>Thumbs down</p>
+                            </div>
+                        </div>
+                        <div class="sign-item">
+                            <div class="sign-icon">🙏</div>
+                            <div class="sign-info">
+                                <h4>Thank You</h4>
+                                <p>Prayer hands</p>
+                            </div>
+                        </div>
+                        <div class="sign-item">
+                            <div class="sign-icon">❤️</div>
+                            <div class="sign-info">
+                                <h4>Love</h4>
+                                <p>Heart shape</p>
+                            </div>
+                        </div>
+                        <div class="sign-item">
+                            <div class="sign-icon">🤗</div>
+                            <div class="sign-info">
+                                <h4>Welcome</h4>
+                                <p>Open arms</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Target Language Settings for Translation -->
+    <section class="feature-content">
+        <div class="container">
+            <div class="feature-panel">
+                <h2>Translation Settings</h2>
+                <div class="language-settings">
+                    <div class="language-group">
+                        <label for="signTargetLanguage">Target Language</label>
+                        <select id="signTargetLanguage">
+                            <option value="en">English</option>
+                            <option value="hi">Hindi</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="ta">Tamil</option>
+                            <option value="te">Telugu</option>
+                            <option value="mr">Marathi</option>
+                            <option value="bn">Bengali</option>
+                            <option value="gu">Gujarati</option>
+                            <option value="ur">Urdu</option>
+                            <option value="kn">Kannada</option>
+                            <option value="pa">Punjabi</option>
+                            <option value="or">Odia</option>
+                            <option value="zh">Chinese</option>
+                            <option value="ar">Arabic</option>
+                            <option value="ja">Japanese</option>
+                            <option value="ko">Korean</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instructions -->
+    <section class="instructions">
+        <div class="container">
+            <h2>How to Use</h2>
+            <div class="instruction-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Start Camera</h3>
+                        <p>Click "Start Camera" to begin video capture</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Position Hands</h3>
+                        <p>Make sure your hands are visible in the camera frame</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Make Signs</h3>
+                        <p>Perform sign language gestures clearly and slowly</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>View Results</h3>
+                        <p>See detected signs and translated text in real-time</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/sign-detection.js' %}"></script>
+</body>
+
+</html>

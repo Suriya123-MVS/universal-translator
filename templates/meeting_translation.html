@@ -1,0 +1,402 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Meeting Translator | Real-time Accessibility</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-dark: #0f172a;
+            --card-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+        }
+
+        body.light-mode {
+            --bg-dark: #f1f5f9;
+            --card-glass: rgba(255, 255, 255, 0.8);
+            --border-glass: rgba(0, 0, 0, 0.05);
+            --text-main: #1e293b;
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: var(--text-main);
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .meeting-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px 40px 60px;
+        }
+
+        .header-section {
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        .glass-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .subtitle-card {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 350px);
+            min-height: 600px;
+        }
+
+        .subtitle-display {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-glass) transparent;
+        }
+
+        .subtitle-display::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .subtitle-display::-webkit-scrollbar-thumb {
+            background: var(--border-glass);
+            border-radius: 10px;
+        }
+
+        .subtitle-entry {
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease-out;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 15px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .speaker-label {
+            font-weight: 600;
+            color: #818cf8;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .original-text {
+            color: #64748b;
+            font-size: 0.95rem;
+            display: block;
+            margin-bottom: 4px;
+            font-style: italic;
+        }
+
+        .translated-text {
+            color: #f1f5f9;
+            font-size: 1.35rem;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+        }
+
+        .status-badge.inactive {
+            background: rgba(148, 163, 184, 0.1);
+            color: #94a3b8;
+        }
+
+        .status-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .btn-modern {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            border: none;
+            margin-bottom: 12px;
+        }
+
+        .btn-primary-modern {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary-modern:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger-modern {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-danger-modern:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-modern:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .stats-mini {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .stats-mini p {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .platform-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'partials/navbar.html' %}
+
+    <div class="meeting-container">
+        <div class="header-section">
+            <h1>AI Meeting Translator</h1>
+            <p style="color: #94a3b8; font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+                Experience seamless, low-latency translation for all your professional meetings.
+            </p>
+        </div>
+
+        <div class="main-layout">
+            <!-- Sidebar Controls -->
+            <div class="sidebar">
+                <div class="glass-card settings-card">
+                    <h3><i class="fas fa-sliders-h"></i> Configuration</h3>
+                    <div class="form-group">
+                        <label>Platform</label>
+                        <select id="platform-select" class="form-control">
+                            <option value="google_meet">Google Meet</option>
+                            <option value="zoom">Zoom</option>
+                            <option value="teams">Microsoft Teams</option>
+                            <option value="general">Browser Audio</option>
+                        </select>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Target Language</label>
+                        <select id="target-lang" class="form-control">
+                            <option value="en">English (US)</option>
+                            <option value="hi">Hindi (India)</option>
+                            <option value="es">Spanish (ES)</option>
+                            <option value="fr">French (FR)</option>
+                            <option value="de">German (DE)</option>
+                            <option value="ja">Japanese (JP)</option>
+                            <option value="zh">Chinese (CN)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label>Translation Engine</label>
+                        <select id="engine-select" class="form-control">
+                            <option value="google">Standard (Fast)</option>
+                            <option value="openai">Pro (GPT-4o Accuracy)</option>
+                        </select>
+                    </div>
+
+                    <div class="actions mt-4">
+                        <button id="start-btn" class="btn-modern btn-primary-modern">
+                            <i class="fas fa-microphone"></i> Start Real-time Capture
+                        </button>
+                        <button id="stop-btn" class="btn-modern btn-danger-modern" disabled>
+                            <i class="fas fa-stop-circle"></i> Stop Translation
+                        </button>
+                        <button id="overlay-toggle" class="btn-modern"
+                            style="background: rgba(99, 102, 241, 0.1); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.2);">
+                            <i class="fas fa-window-restore"></i> Pop-out Overlay
+                        </button>
+                    </div>
+
+                    <div class="stats-mini">
+                        <p>Status: <span id="status-indicator" class="status-badge inactive"><span class="dot"></span>
+                                <span class="status-text">Ready</span></span></p>
+                        <p>Latency: <span id="latency-val" style="color: #4ade80;">0ms</span></p>
+                        <p>Engine: <span id="current-engine-display">Standard</span></p>
+                    </div>
+                </div>
+
+                <div class="glass-card mt-4">
+                    <h3><i class="fas fa-file-export"></i> Session Export</h3>
+                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 15px;">
+                        Download the full transcript of your meeting in professional formats.
+                    </p>
+                    <div class="btn-group" style="display: flex; gap: 10px;">
+                        <button class="btn-modern"
+                            style="padding: 10px; background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 0.8rem;">
+                            <i class="fas fa-file-word"></i> DOCX
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Subtitle Display -->
+            <div class="display-area">
+                <div class="glass-card subtitle-card">
+                    <div class="card-header"
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3><i class="fas fa-align-left"></i> Live Subtitles</h3>
+                        <div class="header-tools" style="display: flex; gap: 20px; align-items: center;">
+                            <div id="theme-toggle" style="cursor: pointer; color: #94a3b8; font-size: 1.2rem;">
+                                <i class="fas fa-moon"></i>
+                            </div>
+                            <div class="voice-toggle"
+                                style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: #94a3b8;">
+                                <span>Voice Output</span>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="voice-output-toggle">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="subtitle-container" class="subtitle-display">
+                        <div
+                            style="height: 100%; display: flex; align-items: center; justify-content: center; color: #475569; text-align: center;">
+                            <div>
+                                <i class="fas fa-wave-square"
+                                    style="font-size: 3rem; margin-bottom: 20px; opacity: 0.3;"></i>
+                                <p>Waiting for audio signal...</p>
+                                <p style="font-size: 0.8rem;">Click 'Start Capture' and share your meeting tab with
+                                    audio.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Overlay UI -->
+    <div id="floating-overlay"
+        style="display: none; position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); width: 80%; max-width: 800px; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); padding: 20px 30px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 40px rgba(0,0,0,0.6); z-index: 9999; cursor: move;">
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px; padding-bottom: 10px;">
+            <div
+                style="font-size: 0.8rem; font-weight: 600; color: #818cf8; text-transform: uppercase; letter-spacing: 0.05em;">
+                AI Live Translator Overlay</div>
+            <div style="display: flex; gap: 15px;">
+                <i class="fas fa-font" style="cursor: pointer; color: #94a3b8;" id="overlay-font-size-up"></i>
+                <i class="fas fa-compress-alt" style="cursor: pointer; color: #ef4444;" id="overlay-close"></i>
+            </div>
+        </div>
+        <div id="overlay-text-container"
+            style="color: #fff; font-size: 1.5rem; line-height: 1.4; font-weight: 500; text-align: center; min-height: 2em;">
+            Waiting for speech...
+        </div>
+    </div>
+
+    <script src="{% static 'js/live_translator.js' %}"></script>
+</body>
+
+</html>

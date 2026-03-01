@@ -1,0 +1,214 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer API | Universal Translator</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --bg-dark: #1e293b;
+            --card-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --code-bg: #0f172a;
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .hero-api {
+            padding: 100px 20px 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-bottom: 1px solid var(--border-glass);
+        }
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px 20px;
+        }
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+        }
+        .doc-section, .tester-section {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 30px;
+        }
+        h2 {
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        .code-block {
+            background: var(--code-bg);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            color: #a7f3d0;
+            overflow-x: auto;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-glass);
+        }
+        .endpoint {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+        /* Tester UI */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        select, input, .btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .btn {
+            background: var(--primary);
+            color: #0f172a;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+            margin-top: 10px;
+        }
+        .btn:hover { opacity: 0.9; }
+        .log-window {
+            height: 300px;
+            background: var(--code-bg);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin-top: 20px;
+        }
+        .log-entry { margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;}
+        .log-sent { color: #60a5fa; }
+        .log-recv { color: #34d399; }
+        .log-err { color: #f87171; }
+        .log-sys { color: #94a3b8; font-style: italic; }
+    </style>
+</head>
+<body>
+    {% include 'partials/navbar.html' %}
+
+    <div class="hero-api">
+        <h1><i class="fas fa-code"></i> Real-Time Translation API</h1>
+        <p>Integrate low-latency, WebSocket-based translation into your own apps.</p>
+    </div>
+
+    <div class="container">
+        <!-- Documentation Side -->
+        <div class="doc-section">
+            <h2>API Reference</h2>
+            
+            <p><strong>Endpoint:</strong></p>
+            <div class="code-block">
+                wss://<span class="endpoint">yourdomain.com/ws/api/translate/</span>
+            </div>
+
+            <p><strong>1. Configure Language (Optional)</strong><br>
+            By default, the API auto-detects English. Send this payload to change targets:</p>
+            <div class="code-block">
+{
+  "type": "config",
+  "source_lang": "auto",
+  "target_lang": "es"
+}
+            </div>
+
+            <p><strong>2. Send Text for Translation</strong><br>
+            Stream text to the socket. Include an optional ID to track responses.</p>
+            <div class="code-block">
+{
+  "type": "translate",
+  "id": "msg_001",
+  "text": "Hello world"
+}
+            </div>
+
+            <p><strong>3. Receive Response</strong></p>
+            <div class="code-block">
+{
+  "type": "result",
+  "id": "msg_001",
+  "original": "Hello world",
+  "translated": "Hola mundo",
+  "detected_source_lang": "en",
+  "target_lang": "es"
+}
+            </div>
+        </div>
+
+        <!-- Testing Side -->
+        <div class="tester-section">
+            <h2>Live API Tester</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Target Language</label>
+                    <select id="configLang">
+                        <option value="es">Spanish (es)</option>
+                        <option value="fr">French (fr)</option>
+                        <option value="de">German (de)</option>
+                        <option value="hi">Hindi (hi)</option>
+                        <option value="ja">Japanese (ja)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Action</label>
+                    <button class="btn" id="btnConnect" style="background:var(--bg-dark); color:white; border: 1px solid var(--primary);">Connect Socket</button>
+                    <button class="btn" id="btnConfig" style="display:none; background:#3b82f6; color:white;">Send Config</button>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top:20px;">
+                <label>Test Payload</label>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="testInput" placeholder="Enter text to translate...">
+                    <button class="btn" id="btnSend" style="width:100px; margin:0;" disabled>Send</button>
+                </div>
+            </div>
+
+            <label style="margin-top:20px;">WebSocket Logs</label>
+            <div class="log-window" id="logWindow">
+                <div class="log-entry log-sys">Logs will appear here...</div>
+            </div>
+            <button class="btn" id="btnClear" style="background:transparent; border:1px solid var(--border-glass); color:#94a3b8; width:auto; padding:5px 15px; font-size:0.8rem; float:right;">Clear Logs</button>
+        </div>
+    </div>
+
+    <script src="{% static 'js/api_tester.js' %}"></script>
+</body>
+</html>

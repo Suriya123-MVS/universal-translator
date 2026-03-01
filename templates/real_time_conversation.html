@@ -1,0 +1,173 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Conversation - Universal Translator</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/feature.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .conversation-box {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            background: #f9f9f9;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .msg {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .msg.speaker-1 {
+            align-self: flex-start;
+            background: #e3f2fd;
+            border-bottom-left-radius: 2px;
+        }
+
+        .msg.speaker-2 {
+            align-self: flex-end;
+            background: #f1f8e9;
+            border-bottom-right-radius: 2px;
+            text-align: right;
+        }
+
+        .msg .speaker-name {
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .msg .timestamp {
+            font-size: 0.7rem;
+            color: #999;
+            margin-top: 5px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'partials/navbar.html' %}
+
+    <section class="feature-header">
+        <div class="container">
+            <div class="feature-title">
+                <div class="feature-icon-large">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h1>Real-time Conversation</h1>
+                <p>Instant translation for multi-speaker dialogues</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="feature-content">
+        <div class="container">
+            <div class="feature-grid">
+                <div class="feature-panel" style="grid-column: span 2;">
+                    <h2>Live Conversation</h2>
+                    <div id="conversationBox" class="conversation-box">
+                        <div class="msg speaker-1">
+                            <span class="speaker-name">System</span>
+                            <p>Conversation started. Speak into your microphone.</p>
+                        </div>
+                    </div>
+
+                    <div class="recording-controls" style="display: flex; gap: 10px; align-items: center;">
+                        <select id="activeSpeaker" class="form-select" style="width: auto;">
+                            <option value="Speaker_1">Speaker 1</option>
+                            <option value="Speaker_2">Speaker 2</option>
+                        </select>
+                        <button class="btn btn-primary" id="startConvo">
+                            <i class="fas fa-play"></i> Start Listening
+                        </button>
+                        <button class="btn btn-secondary" id="stopConvo" disabled>
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                        <button class="btn btn-outline" id="clearConvo">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="feature-panel">
+                    <h2>Settings</h2>
+                    <div class="language-group">
+                        <label>Target Language</label>
+                        <select id="targetLanguage">
+                            <option value="hi">Hindi</option>
+                            <option value="en" selected>English</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <!-- More added dynamically -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        // Simplified Logic for Conversation
+        let isListening = false;
+        let convoId = 'conv_' + Date.now();
+
+        document.getElementById('startConvo').onclick = () => {
+            isListening = true;
+            document.getElementById('startConvo').disabled = true;
+            document.getElementById('stopConvo').disabled = false;
+            // In a real app, this would start a WebSocket or recurrent AJAX
+            startListeningSession();
+        };
+
+        document.getElementById('stopConvo').onclick = () => {
+            isListening = false;
+            document.getElementById('startConvo').disabled = false;
+            document.getElementById('stopConvo').disabled = true;
+        };
+
+        function startListeningSession() {
+            if (!isListening) return;
+
+            // Simulation: In a real app we'd grab audio from MediaRecorder
+            // and send to /api/translate-conversation/
+            console.log("Listening for " + document.getElementById('activeSpeaker').value);
+
+            // For now, let's keep it manual to show the UI
+            // Real integration would happen via speech.js logic adapted for conversation
+        }
+
+        function appendMessage(speaker, original, translated, time) {
+            const box = document.getElementById('conversationBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'msg ' + (speaker === 'Speaker_1' ? 'speaker-1' : 'speaker-2');
+            msgDiv.innerHTML = `
+                <span class="speaker-name">${speaker}</span>
+                <p><strong>Org:</strong> ${original}</p>
+                <p><strong>Trans:</strong> ${translated}</p>
+                <span class="timestamp">${time}</span>
+            `;
+            box.appendChild(msgDiv);
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>

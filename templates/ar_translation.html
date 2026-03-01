@@ -1,0 +1,265 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Translation - Universal Translator</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/feature.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- MediaPipe Selfie Segmentation -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"
+        crossorigin="anonymous"></script>
+    <!-- Three.js for 3D AR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- MediaPipe Face Mesh for Spatial Subtitles -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <!-- MediaPipe Hands for Gesture Interaction -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <style>
+        .ar-container {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        #arVideo {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #arCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .ar-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .ar-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f3f5;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #adb5bd;
+        }
+
+        .status-dot.active {
+            background: #4ecdc4;
+            box-shadow: 0 0 10px #4ecdc4;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'partials/navbar.html' %}
+
+    <section class="feature-header">
+        <div class="container">
+            <div class="feature-title">
+                <div class="feature-icon-large">
+                    <i class="fas fa-vr-cardboard"></i>
+                </div>
+                <h1>Augmented Reality Translation</h1>
+                <p>Point your camera at text to see real-time translations overlaid in the world</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="feature-content">
+        <div class="container">
+            <div class="feature-panel">
+                <div class="language-settings"
+                    style="margin-bottom: 20px; justify-content: space-between; align-items: center;">
+                    <div class="language-group">
+                        <label>Target Language</label>
+                        <select id="arTargetLanguage">
+                            <option value="en">English</option>
+                            <option value="hi">Hindi</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="ta">Tamil</option>
+                            <option value="te">Telugu</option>
+                            <option value="mr">Marathi</option>
+                            <option value="bn">Bengali</option>
+                            <option value="gu">Gujarati</option>
+                            <option value="ur">Urdu</option>
+                            <option value="kn">Kannada</option>
+                            <option value="zh">Chinese</option>
+                            <option value="ja">Japanese</option>
+                            <option value="ko">Korean</option>
+                        </select>
+                    </div>
+                    <div class="ar-status">
+                        <div class="status-dot" id="arStatusDot"></div>
+                        <span id="arStatusText">AR System Ready</span>
+                    </div>
+                </div>
+
+                <div class="ar-wrapper" style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div class="ar-container" style="flex: 1; min-width: 300px; position: relative;">
+                        <video id="arVideo" autoplay muted playsinline></video>
+                        <canvas id="arCanvas"></canvas>
+                        <div id="threeJsContainer"
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                        </div>
+                    </div>
+
+                    <div class="ar-sidebar"
+                        style="width: 250px; background: #f8f9fa; padding: 20px; border-radius: 15px; border: 1px solid #e9ecef;">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 15px;"><i class="fas fa-layer-group"></i> Depth
+                            Settings</h3>
+
+                        <div class="setting-item" style="margin-bottom: 20px;">
+                            <label
+                                style="display: block; font-size: 0.85rem; color: #6c757d; margin-bottom: 8px;">Occlusion
+                                Intensity</label>
+                            <input type="range" id="depthIntensity" min="0" max="100" value="70" style="width: 100%;">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #adb5bd; margin-top: 4px;">
+                                <span>Soft</span>
+                                <span>Deep</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-item" style="margin-bottom: 20px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="enableOcclusion" checked>
+                                <span style="font-size: 0.9rem;">Enable Occlusion</span>
+                            </label>
+                            <p style="font-size: 0.75rem; color: #adb5bd; margin-top: 5px;">Hides text behind foreground
+                                objects (hands, people).</p>
+                        </div>
+
+                        <div class="setting-item">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="spatialScaling" checked>
+                                <span style="font-size: 0.9rem;">Spatial Scaling</span>
+                            </label>
+                            <p style="font-size: 0.75rem; color: #adb5bd; margin-top: 5px;">Adjusts text size based on
+                                distance.</p>
+                        </div>
+
+                        <div class="setting-item"
+                            style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="interactionMode" checked>
+                                <span style="font-size: 0.9rem; font-weight: 600; color: #f9d423;">🧤 Interaction
+                                    Mode</span>
+                            </label>
+                            <p style="font-size: 0.75rem; color: #adb5bd; margin-top: 5px;">Grab, move, and toss 3D text
+                                using hand gestures.</p>
+                        </div>
+
+                        <div class="setting-item"
+                            style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="spatial3DMode" checked>
+                                <span style="font-size: 0.9rem; font-weight: 600; color: #ff00ff;">💎 3D Spatial
+                                    Mode</span>
+                            </label>
+                            <p style="font-size: 0.75rem; color: #adb5bd; margin-top: 5px;">Holographic 3D text and
+                                spatial subtitles that track faces.</p>
+                        </div>
+
+                        <div class="setting-item"
+                            style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="magicLens" checked>
+                                <span style="font-size: 0.9rem; font-weight: 600; color: #667eea;">✨ Magic Lens
+                                    Mode</span>
+                            </label>
+                            <p style="font-size: 0.75rem; color: #adb5bd; margin-top: 5px;">In-situ replacement: wipes
+                                original text and prints translation in matching colors.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar-controls">
+                    <button class="btn btn-primary" id="startAR">
+                        <i class="fas fa-play"></i> Start AR Translation
+                    </button>
+                    <button class="btn btn-secondary" id="stopAR" disabled>
+                        <i class="fas fa-stop"></i> Stop AR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="instructions">
+        <div class="container">
+            <h2>How it works</h2>
+            <div class="instruction-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Activate</h3>
+                        <p>Click start and allow camera access</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Focus</h3>
+                        <p>Point at any text (signs, books, labels)</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Read</h3>
+                        <p>See translations appear exactly where the text is</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/ar-3d-renderer.js' %}"></script>
+    <script src="{% static 'js/ar-translation.js' %}"></script>
+</body>
+
+</html>

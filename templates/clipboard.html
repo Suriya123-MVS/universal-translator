@@ -1,0 +1,162 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared Clipboard | Real-Time Learning</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --bg-dark: #064e3b;
+            --card-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #064e4e, #0f172a);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 90%;
+            margin-top: 10vh;
+        }
+        .glass-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glass);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: #34d399;
+        }
+        .lang-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-glass);
+            color: #34d399;
+            padding: 5px 12px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 24px;
+            color: #ecfdf5;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        textarea:focus {
+            border-color: #10b981;
+        }
+        .status-bar {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+        .connection-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+        .dot.online {
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+        .hint {
+            margin-top: 40px;
+            background: rgba(0,0,0,0.1);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px dashed var(--border-glass);
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        code {
+            color: #34d399;
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    {% include 'partials/navbar.html' %}
+
+    <div class="container">
+        <div class="glass-card">
+            <div class="header">
+                <h1><i class="fas fa-clipboard-check"></i> Shared Clipboard</h1>
+                <div class="lang-control">
+                    <span>Translate into:</span>
+                    <select id="clipLanguage">
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="ja">Japanese</option>
+                    </select>
+                </div>
+            </div>
+
+            <textarea id="clipArea" placeholder="Paste or type something here... it will sync to all your devices instantly."></textarea>
+
+            <div class="status-bar">
+                <div class="connection-indicator">
+                    <div id="statusDot" class="dot"></div>
+                    <span id="statusText">Connecting...</span>
+                </div>
+                <div id="syncStatus">No changes yet</div>
+            </div>
+        </div>
+
+        <div class="hint">
+            <strong>Lesson Tip:</strong> Open this page in two different tabs or browsers. Any text you type in one will appear in the other. If you change the "Translate into" language on one side, it will automatically translate the incoming text for you!
+        </div>
+    </div>
+
+    <script src="{% static 'js/clipboard.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+v-env/
+.venv/
+my_venv/
+venv/
+ENV/
+env/
+.env
+
+# Database
+db.sqlite3
+
+# Media & Static
+media/
+static/node_modules/
+staticfiles/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Project-specific
+tessdata/
+*.log
+*.webm
+*.wav
+*.mp3
+test_out.jpg

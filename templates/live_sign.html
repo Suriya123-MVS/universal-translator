@@ -1,0 +1,371 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Sign Detection | CoSync</title>
+
+    <!-- Core Styling -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- MediaPipe Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .sign-container {
+            max-width: 1000px;
+            margin: 100px auto 40px;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #f59e0b;
+            /* Primary yellow */
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .video-wrapper {
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* The hidden video element used for processing */
+        #input_video {
+            display: none;
+        }
+
+        /* The canvas element that shows the video + mediapipe drawings */
+        #output_canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            /* Mirror effect */
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            /* red (disconnected) */
+        }
+
+        .dot.online {
+            background: #10b981;
+            /* green (connected) */
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            align-items: center;
+        }
+
+        .controls select {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .controls label {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        /* Subtitles Box */
+        .subtitle-box {
+            margin-top: 20px;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.5));
+            border-left: 4px solid #f59e0b;
+            padding: 25px;
+            border-radius: 8px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .original-text {
+            color: #94a3b8;
+            font-size: 1rem;
+            margin-bottom: 5px;
+            font-style: italic;
+        }
+
+        .translated-text {
+            color: #fbbf24;
+            font-size: 1.8rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        #loading-text {
+            position: absolute;
+            color: white;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        /* ASL Guide & Word Builder Additions */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .asl-guide {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .asl-guide h3 {
+            font-size: 1rem;
+            color: #f59e0b;
+            margin-bottom: 15px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .alphabet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .alpha-card {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .alpha-card span {
+            display: block;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #fbbf24;
+        }
+
+        .word-builder-container {
+            margin-top: 20px;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .word-line {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .current-word {
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            min-height: 40px;
+            color: #10b981;
+            font-family: monospace;
+        }
+
+        .tool-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .tool-btn.danger {
+            color: #f87171;
+        }
+
+        .tool-btn.success {
+            background: #10b981;
+            color: #0f172a;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'partials/navbar.html' %}
+
+    <div class="sign-container">
+        <div class="header">
+            <h1><i class="fas fa-sign-language"></i> Live Sign Detection</h1>
+            <p>Smart client implementation: MediaPipe extracts skeleton data locally, WebSockets instantly translate on
+                the server.</p>
+        </div>
+
+        <div class="main-layout">
+            <div class="camera-side">
+                <div class="video-wrapper">
+                    <div id="loading-text"><i class="fas fa-spinner fa-spin"></i> Initializing MediaPipe Models...</div>
+                    <video id="input_video"></video>
+                    <canvas id="output_canvas" width="1280" height="720"></canvas>
+
+                    <div class="status-badge">
+                        <div class="dot" id="statusDot"></div>
+                        <span id="statusText">Connecting Server...</span>
+                    </div>
+
+                    <!-- Sentiment Badge -->
+                    <div id="sentimentBadge"
+                        style="position: absolute; bottom: 20px; left: 20px; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(255,255,255,0.1); color: #f59e0b;">
+                        <i class="fas fa-smile" id="sentimentIcon"></i>
+                        <span id="sentimentText">Detecting Emotion...</span>
+                    </div>
+                </div>
+
+                <div class="word-builder-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0; font-size:0.9rem; color:#10b981;">SPELLING WORD / SENTENCE</h3>
+                        <div id="spell-status" style="font-size:0.8rem; color:#94a3b8;">Hold pose to add letter</div>
+                    </div>
+                    <div class="word-line">
+                        <div class="current-word" id="wordDisplay"></div>
+                        <button class="tool-btn" id="btnSpace" title="Add Space"><i
+                                class="fas fa-arrows-alt-h"></i></button>
+                        <button class="tool-btn danger" id="btnClearWord" title="Clear All"><i
+                                class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASL Cheat Sheet -->
+            <div class="asl-guide">
+                <h3>ASL Alphabet Guide</h3>
+                <div class="alphabet-grid">
+                    <div class="alpha-card"><span>A</span>Fist, thumb up</div>
+                    <div class="alpha-card"><span>B</span>Open, thumb in</div>
+                    <div class="alpha-card"><span>C</span>Curve hand</div>
+                    <div class="alpha-card"><span>D</span>Index up</div>
+                    <div class="alpha-card"><span>E</span>Claw fist</div>
+                    <div class="alpha-card"><span>F</span>O sign</div>
+                    <div class="alpha-card"><span>I</span>Pinky up</div>
+                    <div class="alpha-card"><span>L</span>L shape</div>
+                    <div class="alpha-card"><span>V</span>Peace sign</div>
+                    <div class="alpha-card"><span>W</span>3 fingers up</div>
+                    <div class="alpha-card"><span>Y</span>Thumb+Pinky</div>
+                    <div class="alpha-card"><span>S</span>Fist, thumb over</div>
+                </div>
+                <p style="font-size: 0.7rem; color: #64748b; margin-top: 15px; text-align: center;">Note: This is a
+                    heuristic model for common ASL shapes.</p>
+            </div>
+        </div>
+
+        <div class="controls">
+            <label for="targetLang"><i class="fas fa-language"></i> Final Translation:</label>
+            <select id="targetLang">
+                <option value="en" selected>English</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="hi">Hindi</option>
+                <option value="ja">Japanese</option>
+                <option value="zh-CN">Chinese (Simplified)</option>
+            </select>
+            <button class="tool-btn success" id="btnTranslateWord"
+                style="margin-left:auto; width:auto; padding:8px 20px;">Translate Word</button>
+        </div>
+
+        <div class="subtitle-box">
+            <div class="original-text" id="originalText">Gesture detected will appear here...</div>
+            <div class="translated-text" id="translatedText"></div>
+        </div>
+    </div>
+
+    <!-- Client Logic -->
+    <script src="{% static 'js/live_sign.js' %}"></script>
+</body>
+
+</html>
